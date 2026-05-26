@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Türkçe Konuşma Antrenörü</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #1a1a1a;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Main Grid */
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .sidebar h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .level-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .level-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .level-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+
+        .topics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .topic-btn {
+            padding: 12px 10px;
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .topic-btn:hover {
+            background: #efefef;
+        }
+
+        .topic-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: white;
+        }
+
+        .topic-emoji {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .topic-title {
+            display: block;
+            font-size: 11px;
+        }
+
+        .example-questions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .example-questions h3 {
+            color: #667eea;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .example-q {
+            padding: 8px 10px;
+            background: #f9f9f9;
+            border-left: 3px solid #667eea;
+            margin-bottom: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+
+        .example-q:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        /* Chat Area */
+        .chat-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .chat-header-emoji {
+            font-size: 32px;
+        }
+
+        .chat-header-title {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 10px;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.assistant .message-content {
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 5px;
+            padding: 0 12px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+
+        .empty-emoji {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        /* Input Area */
+        .input-section {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: #f0f0f0;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .new-chat-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Feedback Section */
+        .feedback-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .feedback-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .feedback-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-item {
+            background: #ffebee;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #f44336;
+            font-size: 13px;
+        }
+
+        .tip-item {
+            background: #e8f5e9;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid #4caf50;
+            font-size: 13px;
+        }
+
+        .feedback-empty {
+            text-align: center;
+            color: #999;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            padding: 12px 15px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .sidebar {
+                height: auto;
+            }
+
+            .chat-section {
+                height: 500px;
+            }
+
+            .feedback-section {
+                grid-template-columns: 1fr;
+            }
+
+            .message-content {
+                max-width: 90%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <div class="header-title">🎯 Türkçe Konuşma Antrenörü</div>
+            </div>
+            <div class="level-badge">Seviye: <span id="currentLevel">A2</span></div>
+        </header>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h2>📊 Seviye Seç</h2>
+                <div class="level-buttons">
+                    <button class="level-btn active" onclick="setLevel('A2')">A2</button>
+                    <button class="level-btn" onclick="setLevel('B1')">B1</button>
+                    <button class="level-btn" onclick="setLevel('B2')">B2</button>
+                    <button class="level-btn" onclick="setLevel('C1')">C1</button>
+                </div>
+
+                <h2 style="margin-top: 20px;">🎬 Tema Seç</h2>
+                <div class="topics" id="topicsContainer"></div>
+
+                <div class="example-questions" id="examplesContainer"></div>
+            </div>
+
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <div class="chat-header">
+                    <span class="chat-header-emoji" id="topicEmoji">☀️</span>
+                    <div class="chat-header-title" id="topicName">Günlük Rutinler</div>
+                </div>
+
+                <div class="messages-container" id="messagesContainer">
+                    <div class="empty-message">
+                        <div class="empty-emoji">👋</div>
+                        <div>Konuşmaya başla!</div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <input 
+                        type="text" 
+                        class="input-field" 
+                        id="messageInput" 
+                        placeholder="Türkçe yazarak pratik yap..."
+                        onkeypress="if(event.key === 'Enter') sendMessage()"
+                    >
+                    <button class="send-btn" onclick="sendMessage()">📤 Gönder</button>
+                </div>
+
+                <button class="new-chat-btn hidden" id="newChatBtn" onclick="newChat()">↻ Yeni Sohbet</button>
+            </div>
+        </div>
+
+        <!-- Feedback Section -->
+        <div class="feedback-section hidden" id="feedbackSection">
+            <div class="feedback-card">
+                <h3>✍️ Yazım Kontrol</h3>
+                <div id="errorsContainer" class="feedback-empty">Hata yok! ✨</div>
+            </div>
+
+            <div class="feedback-card">
+                <h3>💡 İpuçları</h3>
+                <div id="tipsContainer" class="feedback-empty">Harika! 🎉</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const topicsData = {
+            A2: [
+                { id: 1, title: 'Günlük Rutinler', emoji: '☀️' },
+                { id: 2, title: 'Yemek ve İçecek', emoji: '🍽️' },
+                { id: 3, title: 'Alışveriş', emoji: '🛒' },
+                { id: 4, title: 'Aile', emoji: '👨‍👩‍👧‍👦' },
+            ],
+            B1: [
+                { id: 5, title: 'Seyahat', emoji: '✈️' },
+                { id: 6, title: 'İş ve Kariyer', emoji: '💼' },
+                { id: 7, title: 'Sağlık', emoji: '🏃' },
+                { id: 8, title: 'Kültür', emoji: '🎭' },
+            ],
+            B2: [
+                { id: 9, title: 'Sosyal Meseleler', emoji: '🌍' },
+                { id: 10, title: 'Teknoloji', emoji: '💻' },
+                { id: 11, title: 'Eğitim', emoji: '📚' },
+                { id: 12, title: 'Çevre', emoji: '🌱' },
+            ],
+            C1: [
+                { id: 13, title: 'Felsefe', emoji: '🤔' },
+                { id: 14, title: 'Politika', emoji: '📊' },
+                { id: 15, title: 'Edebiyat', emoji: '📖' },
+                { id: 16, title: 'Etik', emoji: '⚖️' },
+            ],
+        };
+
+        const examplesData = {
+            1: { title: 'Günlük Rutinler', questions: ['Sabah saat kaçta kalkıyorsun?', 'İş günün nasıl geçti?', 'Akşamları ne yaparsın?'] },
+            2: { title: 'Yemek', questions: ['Favori yemeğin nedir?', 'Bugün ne yemek istiyorsun?', 'Hangi mutfağı seviyorsun?'] },
+            5: { title: 'Seyahat', questions: ['Son nereye gittiniz?', 'Nereyi ziyaret etmek istersin?', 'Seyahatlerde ne seviyorsun?'] },
+            9: { title: 'Sosyal Meseleler', questions: ['Sosyal medya hakkında ne düşünüyorsun?', 'Gençliğin zorlukları nelerdir?', 'İklim değişikliğine çözüm nedir?'] },
+            13: { title: 'Felsefe', questions: ['Mutluluk nedir?', 'Ahlak hakkında ne düşünüyorsun?', 'İnsan doğası nasıldır?'] },
+        };
+
+        const responses = {
+            A2: [
+                'Güzel! Şimdi daha uzun bir cümle oluşturmaya çalış.',
+                'Doğru! Bu tema hakkında başka ne söyleyebilirsin?',
+                'Harika! Neden bunu düşünüyorsun?',
+            ],
+            B1: [
+                'İyi bir noktaya değindin. Örnekler verebilir misin?',
+                'Düşüncen için teşekkürler. Başka perspektif var mı?',
+                'Biraz daha açıklamak istersen nasıl derdin?',
+            ],
+            B2: [
+                'Analitik bir yaklaşım gözledim. Gerekçeleri nelerdir?',
+                'İlginç bakış. Alternatif görüşler neler olabilir?',
+                'Akademik ton gözledim. Sosyal bağlamda bunu açıklar mısın?',
+            ],
+            C1: [
+                'Sofistike argüman. Epistemolojik temelleri nelerdir?',
+                'Diyalektik yapı gözledim. Antinomic durumlar hakkında ne düşünüyorsun?',
+                'Normatif pozisyon alıdın. İstisnailer konusunda ne dersin?',
+            ],
+        };
+
+        // State
+        let currentLevel = 'A2';
+        let currentTopic = 1;
+        let messages = [];
+
+        // Initialize
+        function init() {
+            renderTopics();
+            renderExamples();
+        }
+
+        function setLevel(level) {
+            currentLevel = level;
+            document.getElementById('currentLevel').textContent = level;
+            
+            document.querySelectorAll('.level-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', ['A2', 'B1', 'B2', 'C1'][idx] === level);
+            });
+
+            currentTopic = topicsData[level][0].id;
+            renderTopics();
+            renderExamples();
+            newChat();
+        }
+
+        function setTopic(topicId) {
+            currentTopic = topicId;
+            renderTopics();
+            renderExamples();
+            newChat();
+        }
+
+        function renderTopics() {
+            const container = document.getElementById('topicsContainer');
+            container.innerHTML = '';
+
+            topicsData[currentLevel].forEach(topic => {
+                const btn = document.createElement('button');
+                btn.className = `topic-btn ${topic.id === currentTopic ? 'active' : ''}`;
+                btn.onclick = () => setTopic(topic.id);
+                btn.innerHTML = `<span class="topic-emoji">${topic.emoji}</span><span class="topic-title">${topic.title}</span>`;
+                container.appendChild(btn);
+            });
+
+            // Update header
+            const topic = topicsData[currentLevel].find(t => t.id === currentTopic);
+            document.getElementById('topicEmoji').textContent = topic.emoji;
+            document.getElementById('topicName').textContent = topic.title;
+        }
+
+        function renderExamples() {
+            const container = document.getElementById('examplesContainer');
+            const examples = examplesData[currentTopic];
+
+            if (!examples) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = '<h3>💬 Örnek Sorular</h3>';
+
+            examples.questions.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'example-q';
+                div.textContent = q;
+                div.onclick = () => {
+                    document.getElementById('messageInput').value = q;
+                    document.getElementById('messageInput').focus();
+                };
+                container.appendChild(div);
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            // Add user message
+            messages.push({
+                type: 'user',
+                text: text,
+                time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+            });
+
+            renderMessages();
+            input.value = '';
+
+            // Show feedback
+            showFeedback(text);
+
+            // Add typing indicator
+            setTimeout(() => {
+                const responseText = responses[currentLevel][Math.floor(Math.random() * responses[currentLevel].length)];
+                messages.push({
+                    type: 'assistant',
+                    text: responseText,
+                    time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                });
+                renderMessages();
+            }, 800);
+
+            // Show new chat button
+            document.getElementById('newChatBtn').classList.remove('hidden');
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+
+            messages.forEach(msg => {
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${msg.type}`;
+                msgDiv.innerHTML = `
+                    <div>
+                        <div class="message-content">${msg.text}</div>
+                        <div class="message-time">${msg.time}</div>
+                    </div>
+                `;
+                container.appendChild(msgDiv);
+            });
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showFeedback(text) {
+            const errors = [];
+            const tips = [];
+
+            // Basit kontroller
+            if (text.length < 5) {
+                tips.push('Daha uzun bir cümle kurmayı deneyebilirsin');
+            }
+
+            if (!text.match(/[.!?]$/)) {
+                errors.push('Cümlenin sonunda noktalama işareti eksik');
+            }
+
+            if (text.match(/aa|ıı|ii|uu|öö|üü/)) {
+                errors.push('Ardışık ünlüler yazım hatasına neden olabilir');
+            }
+
+            if (text.length > 100) {
+                tips.push('Harika! Uzun ve anlamlı bir cümle kurdun');
+            }
+
+            if (errors.length === 0 && tips.length === 0) {
+                tips.push('Güzel Türkçe yazımı! 🎉');
+            }
+
+            // Render
+            const feedbackSection = document.getElementById('feedbackSection');
+            if (errors.length > 0 || tips.length > 0) {
+                feedbackSection.classList.remove('hidden');
+            }
+
+            const errorsContainer = document.getElementById('errorsContainer');
+            const tipsContainer = document.getElementById('tipsContainer');
+
+            errorsContainer.innerHTML = errors.length > 0
+                ? errors.map(e => `<div class="error-item">❌ ${e}</div>`).join('')
+                : '<div class="feedback-empty">Hata yok! ✨</div>';
+
+            tipsContainer.innerHTML = tips.length > 0
+                ? tips.map(t => `<div class="tip-item">💡 ${t}</div>`).join('')
+                : '<div class="feedback-empty">Başarılı! 🎉</div>';
+        }
+
+        function newChat() {
+            messages = [];
+            document.getElementById('messagesContainer').innerHTML = `
+                <div class="empty-message">
+                    <div class="empty-emoji">👋</div>
+                    <div>Yeni sohbet başladı!</div>
+                </div>
+            `;
+            document.getElementById('newChatBtn').classList.add('hidden');
+            document.getElementById('feedbackSection').classList.add('hidden');
+            document.getElementById('messageInput').focus();
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>
